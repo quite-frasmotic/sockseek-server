@@ -226,9 +226,9 @@ public class SoulseekClientManager : IDisposable
 
         return (missingUsername, missingPassword) switch
         {
-            (true, true) => "Missing Soulseek username and password. Provide --user and --pass, or configure username/password.",
-            (true, false) => "Missing Soulseek username. Provide --user, or configure username.",
-            (false, true) => "Missing Soulseek password. Provide --pass, or configure password.",
+            (true, true) => "Missing Soulseek username and password. Provide --user and --pass, set SLSK_USER and SLSK_PASS, or configure username/password.",
+            (true, false) => "Missing Soulseek username. Provide --user, set SLSK_USER, or configure username.",
+            (false, true) => "Missing Soulseek password. Provide --pass, set SLSK_PASS, or configure password.",
             _ => null,
         };
     }

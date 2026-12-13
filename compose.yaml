@@ -4,6 +4,9 @@ services:
     container_name: sockseek
     user: "${PUID?}:${PGID?}"
     restart: unless-stopped
+    environment:
+      SLSK_USER: ${SLSK_USER?}
+      SLSK_PASS: ${SLSK_PASS?}
     # WARNING: the daemon API on port 5030 has no authentication. Anyone who can
     # reach it controls Sockseek: only expose it on trusted networks or behind
     # your own access control
@@ -12,10 +15,6 @@ services:
       - daemon
       - --server-ip
       - 0.0.0.0
-      - --user
-      - ${SLSK_USER?}
-      - --pass
-      - ${SLSK_PASS?}
       - -c
       - /config/sockseek.conf
     volumes:

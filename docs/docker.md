@@ -4,7 +4,7 @@ The image `ghcr.io/quite-frasmotic/sockseek-server` runs the Sockseek daemon on 
 
 ## Setup
 
-Save [`docker-compose.yml`](../docker-compose.yml) in an empty directory, then create the host directories and a `.env` file next to it:
+Save [`compose.yaml`](../compose.yaml) in an empty directory, then create the host directories and a `.env` file next to it:
 
 ```shell
 mkdir -p config sockseek
@@ -17,7 +17,7 @@ EOF
 chmod 600 .env
 ```
 
-`PUID` and `PGID` set the user the container runs as. Use the account that owns the `config` and `sockseek` directories to avoid [docker file permission problems](https://ikriv.com/blog/?p=4698).
+Compose passes `SLSK_USER` and `SLSK_PASS` to Sockseek as environment variables, so the login stays out of the container's command line and config file. `PUID` and `PGID` set the user the container runs as. Use the account that owns the `config` and `sockseek` directories to avoid [docker file permission problems](https://ikriv.com/blog/?p=4698).
 
 Put any further settings in `./config/sockseek.conf`, then start the daemon:
 
@@ -26,7 +26,7 @@ docker compose up -d
 docker compose logs -f sockseek
 ```
 
-The compose stack mounts two directories relative to `docker-compose.yml`:
+The compose stack mounts two directories relative to `compose.yaml`:
 
 * `/config` (at `./config` on host) - `sockseek.conf` and other configuration
 * `/data` (at `./sockseek` on host) - the default download directory

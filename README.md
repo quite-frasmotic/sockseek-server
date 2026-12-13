@@ -943,8 +943,8 @@ Most common flags:
 <input>                         A URL, search string, Soulseek link, or path to a local
                                 CSV/list file. Run `--help input` to view the accepted inputs.
                                 Can also be passed with -i, --input <input>
---user <username>               Soulseek username
---pass <password>               Soulseek password
+--user <username>               Soulseek username (or the SLSK_USER environment variable)
+--pass <password>               Soulseek password (or the SLSK_PASS environment variable)
 ```
 
 #### General Options
