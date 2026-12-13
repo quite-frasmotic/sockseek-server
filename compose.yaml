@@ -10,13 +10,7 @@ services:
     # WARNING: the daemon API on port 5030 has no authentication. Anyone who can
     # reach it controls Sockseek: only expose it on trusted networks or behind
     # your own access control
-    command:
-      - sockseek
-      - daemon
-      - --server-ip
-      - 0.0.0.0
-      - -c
-      - /config/sockseek.conf
+    command: sockseek daemon --server-ip 0.0.0.0 -c /config/sockseek.conf
     volumes:
       - ./config:/config
       - ./sockseek:/data
