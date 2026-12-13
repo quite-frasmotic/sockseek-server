@@ -1,4 +1,4 @@
-name: Publish Docker image to Dockerhub
+name: build & publish image to ghcr
 
 on:
   workflow_dispatch:
