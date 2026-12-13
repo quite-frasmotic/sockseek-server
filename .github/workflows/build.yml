@@ -3,9 +3,8 @@ name: build & publish image to ghcr
 on:
   workflow_dispatch:
   push:
-# uncomment to auto build when commits are pushed to listed branches
-#    branches:
-#      - 'master'
+    branches:
+      - 'v3'
     tags:
       - '*.*.*'
     # don't trigger if just updating docs
