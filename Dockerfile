@@ -1,6 +1,4 @@
-FROM ghcr.io/linuxserver/baseimage-alpine:3.24 as base
-
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine as build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 
 ARG TARGETPLATFORM
 ARG DOCKER_ARCH
@@ -15,27 +13,26 @@ RUN if [ "$DOCKER_ARCH" = "amd64" ] || [ "$TARGETPLATFORM" = "linux/amd64" ]; th
     && dotnet publish /app/Sockseek.Cli/Sockseek.Cli.csproj -c Release -r "$DN_RUNTIME" -p:PublishSingleFile=true -p:PublishTrimmed=false -p:OpenApiGenerateDocuments=false --self-contained=true -o build \
     && rm -f build/*.pdb
 
-FROM base as app
+FROM alpine:3.25
 
-ENV TZ=Etc/GMT
+RUN apk add --no-cache \
+      ca-certificates \
+      ffmpeg \
+      icu-libs \
+      libgcc \
+      libssl3 \
+      libstdc++ \
+      tzdata \
+      yt-dlp \
+      zlib \
+    && mkdir -p /config /data \
+    && chmod 777 /config /data
 
-RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-
-RUN \
-  echo "**** install runtime packages ****" && \
-  apk --no-cache add \
-    icu-libs \
-    libgcc \
-    libssl3 \
-    libstdc++ \
-    zlib && \
-  echo "**** cleanup ****" && \
-  rm -rf \
-    /root/.cache \
-    /tmp/*
-
-ENV DOCKER_MODS=linuxserver/mods:universal-cron
-
-COPY docker/root/ /
+ENV HOME=/config \
+    XDG_CONFIG_HOME=/config
 
 COPY --from=build /app/build/* /usr/bin/
+
+WORKDIR /data
+EXPOSE 5030/tcp 49998/tcp
+CMD ["sockseek", "daemon", "--server-ip", "0.0.0.0"]

@@ -16,7 +16,7 @@ on:
 jobs:
   push_to_registry:
     name: Build and push container images
-    if: ${{ github.event_name != 'pull_request' && (vars.GHCR_IMAGE_NAME != '' || vars.DOCKERHUB_IMAGE_NAME != '' ) }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -54,7 +54,7 @@ jobs:
         with:
           # add to images list to enable dockerhub ${{ vars.DOCKERHUB_IMAGE_NAME }}
           images: |
-            ${{ vars.GHCR_IMAGE_NAME }}
+            ghcr.io/${{ github.repository }}
           # generate Docker tags based on the following events/attributes
           # https://github.com/docker/metadata-action/issues/247#issuecomment-1511259674 for NOT is default branch, eventually
           tags: |

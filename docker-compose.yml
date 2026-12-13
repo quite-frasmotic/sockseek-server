@@ -1,13 +1,27 @@
 services:
   sockseek:
-    ports:
-    - "127.0.0.1:48721:48721"
-    build:
-      context: .
-    environment:
-      - TZ=Etc/GMT # Specify timezone from TZ Database name found here https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-      #- PUID=1000 # recommended if running docker on linux host, see main README Docker setup instructions
-      #- PGID=1000 # recommended if running docker on linux host, see main README Docker setup instructions
+    image: ghcr.io/quite-frasmotic/sockseek-server:latest
+    container_name: sockseek
+    user: "${PUID?}:${PGID?}"
+    restart: unless-stopped
+    # WARNING: the daemon API on port 5030 has no authentication. Anyone who can
+    # reach it controls Sockseek: only expose it on trusted networks or behind
+    # your own access control
+    command:
+      - sockseek
+      - daemon
+      - --server-ip
+      - 0.0.0.0
+      - --user
+      - ${SLSK_USER?}
+      - --pass
+      - ${SLSK_PASS?}
+      - -c
+      - /config/sockseek.conf
     volumes:
       - ./config:/config
-      - ./data:/data
+      - ./sockseek:/data
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
