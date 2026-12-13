@@ -1,5 +1,10 @@
 # Sockseek
 
+> ## Important info about this fork
+> This fork is focused on running the Sockseek daemon via Docker for a media server environment (e.g. Navidrome). If you use the provided compose.yaml, it runs the daemon automatically (using SLSK_USER and SLSK_PASS) on the default Docker network (0.0.0.0) and is accessible to other containers & the host.
+> 
+> It is very important that you do not expose the port (default 5030) to the host - otherwise, anybody that can reach the host can fully control Sockseek, as there is no daemon authentication in v3.
+
 Sockseek is a command-line downloader for Soulseek. Point it at a search query, Spotify or YouTube playlist, CSV file, or any other supported input. It will search the network, then rank candidate files using your preferences and download the best match (automatically or interactively). It is scriptable and configurable, and can run either as a one-shot CLI tool or as a persistent daemon.
 
 This project was formerly named `sldl` (and `slsk-batchdl` before that). See [here](https://github.com/fiso64/sockseek/releases/tag/v3.0.4) for why it was renamed to something dumb.
