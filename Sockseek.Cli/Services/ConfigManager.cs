@@ -42,7 +42,8 @@ public static partial class ConfigManager
     }
 
     /// Creates fresh settings, applies the config file's [default] profile,
-    /// any named profile, and finally cliArgs — in that order.
+    /// any named profile, the SLSK_USER and SLSK_PASS environment variables,
+    /// and finally cliArgs — in that order.
     /// Returns the top-level settings objects.
     public static (EngineSettings Engine, DownloadSettings Download, CliSettings Cli)
         Bind(ConfigFile file, IReadOnlyList<string> cliArgs, string? profileName = null)
@@ -71,6 +72,7 @@ public static partial class ConfigManager
         foreach (var prof in GetNamedProfiles(file, profileName))
             ApplyProfile(prof, engine, dl, cli, daemon, remote);
 
+        ApplyEnvironmentLogin(engine);
         ApplyProfile(invocation.Profile, engine, dl, cli, daemon, remote);
 
         PostProcess(engine, dl, file.ConfigDir);
@@ -226,6 +228,15 @@ public static partial class ConfigManager
         profile.Daemon.ApplyTo(daemon);
         profile.Remote.ApplyTo(remote);
     }
+
+    private static void ApplyEnvironmentLogin(EngineSettings engine)
+    {
+        engine.Username = EnvironmentValue("SLSK_USER") ?? engine.Username;
+        engine.Password = EnvironmentValue("SLSK_PASS") ?? engine.Password;
+    }
+
+    private static string? EnvironmentValue(string name)
+        => Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value : null;
 
     private static void PostProcess(EngineSettings engine, DownloadSettings dl, string? configDir)
     {

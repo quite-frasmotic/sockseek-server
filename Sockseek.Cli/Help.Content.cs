@@ -21,8 +21,8 @@ public static partial class Help
 
 Soulseek Account and Session
 
-  --user <username>               Soulseek username (required)
-  --pass <password>               Soulseek password (required)
+  --user <username>               Soulseek username (required, or the SLSK_USER environment variable)
+  --pass <password>               Soulseek password (required, or the SLSK_PASS environment variable)
   --password-file <path>          Read the Soulseek password from a file
   --user-description <desc>       Soulseek profile description (default: a link to Sockseek)
   --user-picture <path>           Soulseek profile picture (local image file)

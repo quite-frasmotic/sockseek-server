@@ -787,6 +787,31 @@ namespace Tests.ConfigParsingTests
         }
 
         [TestMethod]
+        [DoNotParallelize] // Environment variables are process-wide.
+        public void Login_EnvironmentOverridesConfigFile_CliOverridesEnvironment()
+        {
+            var configLogin = ConfigManager.ParseProfileTokens(["--user", "file-user", "--pass", "file-pass"]);
+            var file = new ConfigFile("none", new Dictionary<string, ProfileEntry> { ["default"] = configLogin });
+            Environment.SetEnvironmentVariable("SLSK_USER", "env-user");
+            Environment.SetEnvironmentVariable("SLSK_PASS", "env-pass");
+            try
+            {
+                var fromEnvironment = ConfigManager.Bind(file, []).Engine;
+                var fromCli = ConfigManager.Bind(file, ["--pass", "cli-pass"]).Engine;
+
+                Assert.AreEqual("env-user", fromEnvironment.Username);
+                Assert.AreEqual("env-pass", fromEnvironment.Password);
+                Assert.AreEqual("env-user", fromCli.Username);
+                Assert.AreEqual("cli-pass", fromCli.Password);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("SLSK_USER", null);
+                Environment.SetEnvironmentVariable("SLSK_PASS", null);
+            }
+        }
+
+        [TestMethod]
         public void NoListen_TurnsTheListenerOffAndKeepsThePort()
         {
             var (eng, _, _) = Bind("--listen-port", "50000", "--no-listen");
