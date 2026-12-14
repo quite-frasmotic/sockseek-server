@@ -8,10 +8,13 @@ services:
     environment:
       SLSK_USER: ${SLSK_USER?}
       SLSK_PASS: ${SLSK_PASS?}
-    command: sockseek daemon --server-ip 0.0.0.0 -c /config/sockseek.conf
+    command: sockseek daemon --server-ip 0.0.0.0 -c /config/sockseek.conf --share /shares --no-auth
+    ports:
+      - "49998:49998/tcp"
     volumes:
       - ./config:/config
       - ./sockseek:/data
+      - ${SHARE_DIR?}:/shares:ro
     ulimits:
       nofile:
         soft: 65536
