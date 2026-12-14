@@ -1,17 +1,43 @@
-# Packages the self-contained Linux release archive, so the image ships the same
-# bits as the downloadable release. release.yml unpacks the linux-x64 and
-# linux-arm64 archives into dist/amd64 and dist/arm64 before building; to build
-# an unreleased version, do the same with archives from build/PublishZip.targets.
-FROM mcr.microsoft.com/dotnet/runtime-deps:11.0
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
+
 ARG TARGETARCH
-ENV XDG_CONFIG_HOME=/etc \
-    XDG_DATA_HOME=/var/lib \
+
+WORKDIR /src
+
+COPY . .
+
+RUN case "$TARGETARCH" in \
+      amd64) rid=linux-musl-x64 ;; \
+      arm64) rid=linux-musl-arm64 ;; \
+      *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && dotnet publish Sockseek.Cli/Sockseek.Cli.csproj -c Release -r "$rid" --self-contained \
+      -p:PublishSingleFile=true -p:PublishTrimmed=false -p:DebugType=none \
+      -p:SkipWebUiBuild=true -p:SkipNixSettingsGeneration=true -p:OpenApiGenerateDocuments=false \
+      -o /app
+
+FROM alpine:3.25
+
+RUN apk add --no-cache \
+      ca-certificates \
+      ffmpeg \
+      icu-libs \
+      libgcc \
+      libssl3 \
+      libstdc++ \
+      tzdata \
+      yt-dlp \
+      zlib \
+    && mkdir -p /config /data \
+    && chmod 777 /config /data
+
+ENV HOME=/config \
+    XDG_CONFIG_HOME=/config \
+    XDG_DATA_HOME=/config \
     PATH="/app:${PATH}"
-RUN mkdir -p /etc/sockseek /var/lib/sockseek /downloads \
-    && chown app:app /etc/sockseek /var/lib/sockseek /downloads
-COPY dist/${TARGETARCH}/ /app/
-USER $APP_UID
-WORKDIR /downloads
+
+COPY --from=build /app/ /app/
+
+WORKDIR /data
 EXPOSE 5030/tcp 49998/tcp
-ENTRYPOINT ["/app/sockseek"]
-CMD ["daemon", "--server-ip", "0.0.0.0"]
+CMD ["sockseek", "daemon", "--server-ip", "0.0.0.0"]

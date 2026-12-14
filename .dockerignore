@@ -1,3 +1,9 @@
-**
-!dist/
-!dist/**
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.github/
+.vscode/
+dist/
+nix/
+webui/

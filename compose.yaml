@@ -1,0 +1,18 @@
+services:
+  sockseek:
+    image: ghcr.io/quite-frasmotic/sockseek-server:v4
+    container_name: sockseek
+    user: "${PUID?}:${PGID?}"
+    restart: unless-stopped
+    stop_grace_period: 45s
+    environment:
+      SLSK_USER: ${SLSK_USER?}
+      SLSK_PASS: ${SLSK_PASS?}
+    command: sockseek daemon --server-ip 0.0.0.0 -c /config/sockseek.conf
+    volumes:
+      - ./config:/config
+      - ./sockseek:/data
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
