@@ -132,11 +132,12 @@ internal static class AuthSetup
         {
             if (!context.Request.Path.StartsWithSegments("/api")) { await next(context); return; }
             // This also protects WebSocket upgrades; CORS does not apply to WebSockets.
+            // Hostnames only: a TLS-terminating proxy changes the scheme and port, not the Host.
             var origin = context.Request.Headers.Origin;
             if (origin.Count > 0 && (origin.Count != 1 || !Uri.TryCreate(origin[0], UriKind.Absolute, out var uri)
                 || uri.UserInfo.Length != 0 || uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0
-                || !Uri.TryCreate($"{context.Request.Scheme}://{context.Request.Host}", UriKind.Absolute, out var server)
-                || uri.Scheme != server.Scheme || uri.IdnHost != server.IdnHost || uri.Port != server.Port))
+                || !Uri.TryCreate($"http://{context.Request.Host}", UriKind.Absolute, out var server)
+                || uri.IdnHost != server.IdnHost))
             {
                 await Reject(context, 403, "origin-rejected");
                 return;
@@ -173,7 +174,7 @@ internal static class AuthSetup
         context.Response.StatusCode = status;
         return context.Response.WriteAsJsonAsync(new ApiErrorDto(code switch
         {
-            "origin-rejected" => "The request's origin does not match this server. Behind a reverse proxy, add its address to trusted-proxies.",
+            "origin-rejected" => "The request's origin does not match this server. Behind a reverse proxy, forward the original Host header.",
             "authentication-required" => "Authentication is required.",
             "antiforgery-rejected" => "The browser security token is missing or invalid. Refresh and retry.",
             "login-rate-limited" => "Too many login attempts. Try again shortly.",

@@ -228,7 +228,7 @@ public sealed class AuthenticationTests
     [DataRow("loopback")]
     [DataRow("other")]
     [DataRow("none")]
-    public async Task HttpsAndOrigins_AcceptForwardingOnlyFromConfiguredProxies(string proxy)
+    public async Task HttpsForwardingIsTrustedOnlyFromConfiguredProxies_AndOriginsMatchByHostname(string proxy)
     {
         bool trusted = proxy == "loopback";
         await using var app = CreateHost(null, authentication: new()
@@ -247,17 +247,15 @@ public sealed class AuthenticationTests
                 Assert.IsFalse(plain.Headers.GetValues("Set-Cookie").Any(value => value.Contains("secure", StringComparison.OrdinalIgnoreCase)));
             }
             http.DefaultRequestHeaders.Add("X-Forwarded-Proto", "https");
-            http.DefaultRequestHeaders.Host = "sockseek.example:443";
+            http.DefaultRequestHeaders.Host = "sockseek.example";
             http.DefaultRequestHeaders.Add("Origin", "https://sockseek.example");
             using var response = await http.GetAsync("/api/auth/session");
-            Assert.AreEqual(trusted ? HttpStatusCode.OK : HttpStatusCode.Forbidden, response.StatusCode);
-            if (trusted)
-            {
-                Assert.IsTrue(response.Headers.GetValues("Set-Cookie").All(value => value.Contains("secure", StringComparison.OrdinalIgnoreCase)));
-                http.DefaultRequestHeaders.Remove("Origin");
-                http.DefaultRequestHeaders.Add("Origin", "https://untrusted.example");
-                Assert.AreEqual(HttpStatusCode.Forbidden, (await http.GetAsync("/api/auth/session")).StatusCode);
-            }
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            Assert.AreEqual(trusted, response.Headers.GetValues("Set-Cookie")
+                .All(value => value.Contains("secure", StringComparison.OrdinalIgnoreCase)));
+            http.DefaultRequestHeaders.Remove("Origin");
+            http.DefaultRequestHeaders.Add("Origin", "https://untrusted.example");
+            Assert.AreEqual(HttpStatusCode.Forbidden, (await http.GetAsync("/api/auth/session")).StatusCode);
         }
         finally { await app.StopAsync(); }
     }
