@@ -2,6 +2,8 @@ FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-alpine AS build
 
 ARG TARGETARCH
 
+RUN apk add --no-cache nodejs npm
+
 WORKDIR /src
 
 COPY . .
@@ -13,7 +15,7 @@ RUN case "$TARGETARCH" in \
     esac \
     && dotnet publish Sockseek.Cli/Sockseek.Cli.csproj -c Release -r "$rid" --self-contained \
       -p:PublishSingleFile=true -p:PublishTrimmed=false -p:DebugType=none \
-      -p:SkipWebUiBuild=true -p:SkipNixSettingsGeneration=true -p:OpenApiGenerateDocuments=false \
+      -p:SkipNixSettingsGeneration=true -p:OpenApiGenerateDocuments=false \
       -o /app
 
 FROM alpine:3.25

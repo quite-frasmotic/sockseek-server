@@ -6,4 +6,6 @@
 .vscode/
 dist/
 nix/
-webui/
+webui/dist/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
