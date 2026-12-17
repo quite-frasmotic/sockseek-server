@@ -1,4 +1,4 @@
-name: build & publish image to ghcr
+name: Build & publish image to GHCR
 
 on:
   workflow_dispatch:
